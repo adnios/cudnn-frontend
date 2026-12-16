@@ -164,6 +164,7 @@ arbitrary user callbacks.
 | `simplified_sparse_attention_forward_jax` | bprop | BF16 Q/K/V and indexer gradients | Unsupported | SM100: Not guaranteed; SM103: Not guaranteed | Unsupported |
 | `dense_indexer_kl_forward`, `use_kf=False` | fprop / bprop | BF16 inputs/gradients; FP32 loss and saved gradients | Unverified | SM100: Replay only; SM103: Replay only | Unverified |
 | `dense_indexer_kl_forward`, `use_kf=True` | fprop / bprop | BF16 inputs/gradients; FP32 loss and saved gradients | Unsupported | SM100: Not guaranteed; SM103: Not guaranteed | Unsupported |
+| `qsa_select_forward` with `deterministic=True` | fprop only | BF16, FP16, E4M3 | Not guaranteed for raw slot order. Selected (block ID, score) pairs are reproducible for the tested WGMMA chunks. | BF16, E4M3: Unverified. FP16: Unsupported | Unsupported |
 | `qsa_forward` | fprop | BF16, FP16 | Replay only | Replay only | Replay only |
 | `qsa_backward`, `qsa_indexed_backward` | bprop | BF16, FP16 | Replay only | Replay only | Replay only |
 | `qsa_indexed_forward`, `qsa_indexed_backward` with K/V longer than Q | fprop, bprop | BF16, FP16 | Replay only | Replay only | Unsupported |
