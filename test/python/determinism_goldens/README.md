@@ -4,6 +4,20 @@ For API support by GPU and datatype, see the
 [determinism status page](../../../docs/operations/determinism.md).
 This report holds test coverage, measured results, and failure diagnostics.
 
+### QSA selector on Hopper (2026-12-16)
+
+With `deterministic=True`, `qsa_select_forward` scores 128 queries after 65,536 cached tokens
+and 129 queries after 32,643 cached tokens. In the second case, only the last query sees the
+single key in the final tile. The test compares candidate scores and selected (block ID, score)
+pairs bit for bit across eight runs and with a 517-token neighbor. It sorts pairs by ID because
+slot order is unspecified. An FP64 reference checks every candidate and the selection.
+The selector has no backward API.
+
+On H200 (SM90, PyTorch 2.13.0+cu130, cuDNN 9.20, CuTe DSL 4.8.0), both cases passed in BF16,
+FP16 and E4M3 (6 passed). From `test/python`, run
+`pytest -m L0 gated_attention_block/cutedsl/test_qsa_select.py -k test_qsa_select_sm90_chunk_is_bitwise_stable_across_key_splits`.
+SM100 and SM103 were not tested.
+
 ### SM120 FP16/BF16 fused backward with a negative attn_scale (2026-12-14 PT)
 
 `sdpa/frost/test_sdpa_bwd_dsl_sm120.py::test_sdpa_bwd_dsl_sm120_deterministic_bitwise` runs `pygraph.sdpa_backward` with
